@@ -1,21 +1,29 @@
 node {
 
+    def imageName = "attendance-app"
+    def tag = "v${BUILD_ID}"
+
     stage("SCM Checkout") {
         checkout scm
     }
 
+    stage("Stop & Remove Old Container") {
+        sh "docker rm -f attendance-container || true"
+    }
+
+    stage("Remove Old Image") {
+        sh "docker rmi ${imageName}:v* || true"
+    }
+
     stage("Docker Build") {
         dir("attendance") {
-            app = docker.build("attendance-app:v${BUILD_ID}")
+            def app = docker.build("${imageName}:${tag}")
         }
     }
 
     stage("Docker Run") {
         sh """
-        docker run -d \
-        --name attendance-container \
-        -p 8081:8081 \
-        attendance-app:v${BUILD_ID}
+       sh "docker run -d --name attendance-container -p 8081:8081 ${imageName}:${tag}"
         """
     }
 }
