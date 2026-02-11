@@ -20,10 +20,4 @@ node {
             def app = docker.build("${imageName}:${tag}")
         }
     }
-
-    stage("Docker Run") {
-        sh """
-       sh "docker run -d --name attendance-container -p 8081:8081 ${imageName}:${tag}"
-        """
-    }
 }
