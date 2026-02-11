@@ -1,15 +1,21 @@
 node {
-    stage("Checkout") {
+
+    stage("SCM Checkout") {
         checkout scm
     }
-    stage("Building image") {
+
+    stage("Docker Build") {
         dir("attendance") {
-            docker.build('${JOB_NAME}', '-f Dockerfile .')
+            app = docker.build("attendance-app:v${BUILD_ID}")
         }
     }
-    stage("Pushing image to ECR") {
-        docker.withRegistry('https://702037529261.dkr.ecr.us-west-2.amazonaws.com', 'spinnaker-registry') {
-            docker.image('${JOB_NAME}').push('${BUILD_ID}')
-        }
+
+    stage("Docker Run") {
+        sh """
+        docker run -d \
+        --name attendance-container \
+        -p 8081:8081 \
+        attendance-app:${BUILD_ID}
+        """
     }
 }
